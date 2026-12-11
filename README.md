@@ -95,7 +95,7 @@ docs/                 screenshots and icon
 
 ## Licences
 
-- **std2sub** (this repository's code): © Guanfu Wu.
+- **std2sub** (this repository's code): © 2026 Guanfu Wu, released under the [MIT licence](LICENSE). The MIT licence does not extend to the third-party components below.
 - **FSL** (FMRIB, University of Oxford): the built app bundles FSL 6.0 executables and the MNI152 templates under the [FSL licence](https://fsl.fmrib.ox.ac.uk/fsl/docs/license.html). That licence covers **non-commercial use only**, and its redistribution conditions include passing on FSL's source code. That is why this repository contains no FSL binaries or data, and why you build the app from your own FSL install.
 - **Atlases**: AAL (Tzourio-Mazoyer et al., *NeuroImage* 2002), taken from MRIcron; Schaefer 2018, 400 parcels, 7 networks (Schaefer et al., *Cerebral Cortex* 2018; MIT licence, CBIG); Harvard-Oxford (distributed with FSL, generated locally at build time).
 - If you use this tool in a publication, please cite FSL: Jenkinson et al., *NeuroImage* 2012; FLIRT: Jenkinson & Smith, *Med Image Anal* 2001; FNIRT: Andersson, Jenkinson & Smith, FMRIB TR07JA2, 2007.
@@ -131,6 +131,10 @@ cd std2sub/std2sub_app
 ```
 
 构建产物在 `dist/` 中。由于 FSL 许可证的再分发条款，本仓库不提供打包好的 DMG，也不包含 FSL 的可执行文件和数据。
+
+### 许可
+
+本仓库的 std2sub 代码以 [MIT 许可证](LICENSE) 发布。MIT 许可不适用于 FSL（仅限非商业用途）和各 atlas，它们各自遵循原有的许可条款。
 
 详细使用说明见 [`std2sub_app/README.md`](std2sub_app/README.md)。最早的 Python 版本在 [`std2sub/`](std2sub/) 中（需要本机安装 FSL；MNI 模板可从 `$FSLDIR/data/standard/` 复制）。
 
