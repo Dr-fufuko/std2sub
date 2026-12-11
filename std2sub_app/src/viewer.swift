@@ -251,14 +251,38 @@ final class SpaceModel: ObservableObject {
     @Published var cursor = SIMD3<Double>(0, 0, 0) { didSet { if cursor != oldValue { rerender() } } }
     @Published var overlay: LabelAtlas? { didSet { if overlay?.id != oldValue?.id { rerender() } } }
     @Published var mask: MaskVolume? { didSet { rerender() } }   // 高亮显示的脑区
-    @Published var zoom: Double = 1 { didSet { if zoom != oldValue { recenter() } } }
+    @Published var zoom: Double = 1 { didSet { if zoom != oldValue && !anchoredZoom { recenter() } } }
     var overlayAlpha: Float = 0.45
     private var fullGrid: Grid?
     private var viewCenter = SIMD3<Double>(0, 0, 0)
+    private var anchoredZoom = false
 
+    static let maxZoom = 6.0
     static let zoomLevels: [Double] = [1, 1.5, 2, 3, 4, 6]
     func zoomIn() { zoom = SpaceModel.zoomLevels.first { $0 > zoom + 0.01 } ?? zoom }
     func zoomOut() { zoom = SpaceModel.zoomLevels.last { $0 < zoom - 0.01 } ?? zoom }
+
+    /// 滚轮 / 捏合缩放：鼠标下的那一点在屏幕上保持不动
+    func zoom(by factor: Double, anchor uv: CGPoint, plane p: Plane) {
+        guard let full = fullGrid, let g = grid else { return }
+        let newZoom = min(max(zoom * factor, 1), SpaceModel.maxZoom)
+        guard abs(newZoom - zoom) > 1e-4 else { return }
+        let w = g.world(uv, p, base: cursor)
+        var c = (g.lo + g.hi) / 2
+        for a in [p.hAxis, p.vAxis] {
+            let ext = (full.hi[a] - full.lo[a]) / newZoom
+            // zoomed() 会把视野取整到整数个体素；按取整后的实际宽度定位，鼠标下的点才不会逐步漂移
+            let shown = Double(max(1, Int(ceil(ext / full.step)))) * full.step
+            let frac = (w[a] - g.lo[a]) / (g.hi[a] - g.lo[a])
+            c[a] = w[a] - frac * shown + ext / 2
+        }
+        viewCenter = c
+        anchoredZoom = true
+        zoom = newZoom
+        anchoredZoom = false
+        grid = full.zoomed(zoom, center: viewCenter)
+        rerender()
+    }
 
     /// 视野中心移到光标处（放大时使用）
     func recenter() {
@@ -322,6 +346,7 @@ struct SlicePanel: View {
     let plane: Plane
     let markers: [Marker]
     var onUserMove: ((SIMD3<Double>) -> Void)? = nil   // 用户点击 / 拖动结束时
+    var zoomPartners: [SpaceModel] = []                  // 同时显示布局下一起缩放的另一个空间
 
     private func fitRect(_ size: CGSize, _ img: CGImage) -> CGRect {
         let iw = CGFloat(img.width), ih = CGFloat(img.height)
@@ -371,6 +396,14 @@ struct SlicePanel: View {
                         .frame(maxWidth: .infinity, maxHeight: .infinity)
                 }
             }
+            .background(ScrollZoomCatcher { factor, p in
+                guard let img = space.images[plane] else { return }
+                let rect = fitRect(geo.size, img)
+                let uv = CGPoint(x: min(max((p.x - rect.minX) / rect.width, 0), 1),
+                                 y: min(max((p.y - rect.minY) / rect.height, 0), 1))
+                space.zoom(by: Double(factor), anchor: uv, plane: plane)
+                for o in zoomPartners where o !== space { o.zoom = space.zoom }
+            })
             .contentShape(Rectangle())
             .gesture(DragGesture(minimumDistance: 0).onChanged { value in
                 guard let img = space.images[plane], let g = space.grid else { return }
@@ -391,6 +424,51 @@ struct SlicePanel: View {
             Text(plane.topLabel).font(style).foregroundColor(color).position(x: rect.midX, y: rect.minY + 9)
             Text(plane.bottomLabel).font(style).foregroundColor(color).position(x: rect.midX, y: rect.maxY - 9)
         }
+    }
+}
+
+/// 鼠标在切面内时：滚轮或触控板双指捏合 → 缩放。
+/// 用窗口内的事件监听实现，不拦截点击和拖动（拖动仍用来移动光标）。
+struct ScrollZoomCatcher: NSViewRepresentable {
+    var onZoom: (CGFloat, CGPoint) -> Void   // 缩放倍数，鼠标位置（视图坐标，左上角为原点）
+
+    func makeNSView(context: Context) -> CatcherView { let v = CatcherView(); v.onZoom = onZoom; return v }
+    func updateNSView(_ v: CatcherView, context: Context) { v.onZoom = onZoom }
+
+    final class CatcherView: NSView {
+        var onZoom: ((CGFloat, CGPoint) -> Void)?
+        private var monitor: Any?
+        override var isFlipped: Bool { true }
+        override func hitTest(_ point: NSPoint) -> NSView? { nil }
+
+        override func viewDidMoveToWindow() {
+            super.viewDidMoveToWindow()
+            if let m = monitor { NSEvent.removeMonitor(m); monitor = nil }
+            guard window != nil else { return }
+            monitor = NSEvent.addLocalMonitorForEvents(matching: [.scrollWheel, .magnify]) { [weak self] e in
+                guard let self, let w = self.window, !self.isHiddenOrHasHiddenAncestor else { return e }
+                // 事件属于别的窗口时不处理；没有窗口信息的事件按鼠标当前位置判断
+                if let ew = e.window, ew !== w { return e }
+                let inWindow = e.window != nil ? e.locationInWindow : w.convertPoint(fromScreen: NSEvent.mouseLocation)
+                let p = self.convert(inWindow, from: nil)
+                guard self.bounds.contains(p) else { return e }
+                let factor: CGFloat
+                if e.type == .magnify {
+                    factor = 1 + e.magnification
+                } else {
+                    // 触控板松手后的惯性滚动不再缩放
+                    if !e.momentumPhase.isEmpty { return nil }
+                    // 统一成"往上 / 往前推 = 放大"，与"自然滚动"设置无关
+                    let dy = e.isDirectionInvertedFromDevice ? -e.scrollingDeltaY : e.scrollingDeltaY
+                    if dy == 0 { return nil }
+                    factor = exp(dy * (e.hasPreciseScrollingDeltas ? 0.003 : 0.12))   // 触控板 / 鼠标滚轮每格约 1.13 倍
+                }
+                self.onZoom?(factor, p)
+                return nil
+            }
+        }
+
+        deinit { if let m = monitor { NSEvent.removeMonitor(m) } }
     }
 }
 
