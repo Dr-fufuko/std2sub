@@ -1,0 +1,21 @@
+# subject data — never commit
+Demo/
+测试用/
+*.nii
+*.nii.gz
+!std2sub_app/atlases/aal.nii.gz
+!std2sub_app/atlases/schaefer400.nii.gz
+
+# FSL data: generated at build time from $FSLDIR (see build.sh)
+std2sub_app/atlases/ho_*
+
+# build output
+std2sub_app/dist/
+*.dmg
+
+# local dev script with machine-specific paths
+std2sub/test.py
+
+.DS_Store
+__pycache__/
+*.pyc
