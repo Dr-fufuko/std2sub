@@ -95,7 +95,7 @@ docs/                 screenshots and icon
 
 ## Licences
 
-- **std2sub** (this repository's code): © 2026 Guanfu Wu, released under the [MIT licence](LICENSE). The MIT licence does not extend to the third-party components below (see [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md)).
+- **std2sub** (this repository's code): © 2026 Dr.fufuko, released under the [MIT licence](LICENSE). The MIT licence does not extend to the third-party components below (see [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md)).
 - **FSL** (FMRIB, University of Oxford): the built app bundles FSL 6.0 executables and the MNI152 templates under the [FSL licence](https://fsl.fmrib.ox.ac.uk/fsl/docs/license.html). That licence covers **non-commercial use only**, and its redistribution conditions include passing on FSL's source code. That is why this repository contains no FSL binaries or data, and why you build the app from your own FSL install.
 - **Atlases**: AAL (Tzourio-Mazoyer et al., *NeuroImage* 2002), taken from MRIcron; Schaefer 2018, 400 parcels, 7 networks (Schaefer et al., *Cerebral Cortex* 2018; MIT licence, CBIG); Harvard-Oxford (distributed with FSL, generated locally at build time).
 - If you use this tool in a publication, please cite FSL: Jenkinson et al., *NeuroImage* 2012; FLIRT: Jenkinson & Smith, *Med Image Anal* 2001; FNIRT: Andersson, Jenkinson & Smith, FMRIB TR07JA2, 2007.
@@ -140,4 +140,4 @@ cd std2sub/std2sub_app
 
 ### 作者
 
-Guanfu Wu
+Dr.fufuko

@@ -1,6 +1,6 @@
 # std2sub — MNI 坐标 → 被试个体空间坐标
 
-作者：Guanfu Wu
+作者：Dr.fufuko
 
 把 **MNI 标准空间的 RAS 坐标（mm）** 转换为 **被试个体空间的 RAS 坐标（mm）和体素坐标（i, j, k）**，
 同时给出线性（FLIRT）和非线性（FNIRT）两种结果。也可以从 atlas 中选一个**整块脑区**，转换成被试 T1 空间的 mask。
@@ -126,7 +126,7 @@
 
 ## 许可
 
-- std2sub 程序本身：作者 Guanfu Wu，源代码以 MIT 许可证发布（见仓库根目录 `LICENSE`）。MIT 许可不适用于下面的第三方组件。
+- std2sub 程序本身：作者 Dr.fufuko，源代码以 MIT 许可证发布（见仓库根目录 `LICENSE`）。MIT 许可不适用于下面的第三方组件。
 - 内置的 FSL 组件与 MNI152 模板来自 FSL 6.0（FMRIB, University of Oxford），
   **仅限非商业用途**，使用和再分发须遵守随附的 `LICENCE.FSL`。FSL 源代码见 <https://git.fmrib.ox.ac.uk/fsl>。
 - 内置 atlas（用于显示脑区名称和脑区整块转换，不影响坐标点的计算）：

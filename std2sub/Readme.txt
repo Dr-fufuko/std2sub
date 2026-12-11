@@ -1,4 +1,4 @@
-## This tool is made by Guanfu Wu.
+## This tool is made by Dr.fufuko.
 
 ## This tool is for converting MNI space RAS coordinates into subject specific RAS coordinates and voxel coordinates.
 

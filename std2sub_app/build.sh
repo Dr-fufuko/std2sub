@@ -133,7 +133,7 @@ cat > "$APP/Contents/Info.plist" <<PLIST
       <key>CFBundleTypeExtensions</key><array><string>nii</string><string>gz</string></array>
     </dict>
   </array>
-  <key>NSHumanReadableCopyright</key><string>std2sub by Guanfu Wu. Bundled FSL © University of Oxford (non-commercial use only).</string>
+  <key>NSHumanReadableCopyright</key><string>std2sub by Dr.fufuko. Bundled FSL © University of Oxford (non-commercial use only).</string>
 </dict>
 </plist>
 PLIST

@@ -1,5 +1,5 @@
 // std2sub — MNI 标准空间坐标 → 被试个体空间 (RAS mm + 体素) 坐标转换
-// 原作者: Guanfu Wu。图形界面版本，内置 FSL flirt / fnirt / std2imgcoord / img2stdcoord。
+// 原作者: Dr.fufuko。图形界面版本，内置 FSL flirt / fnirt / std2imgcoord / img2stdcoord。
 //
 // 流程与原 std2sub.py 一致:
 //   1. flirt   被试 T1 → MNI 模板，得到仿射矩阵 (12 DOF)
@@ -1975,8 +1975,8 @@ struct Std2SubApp: App {
             CommandGroup(replacing: .appInfo) {
                 Button(tr("关于 std2sub", "About std2sub")) {
                     let credits = NSAttributedString(string: tr(
-                        "MNI 标准空间坐标 → 被试个体空间坐标\n作者：Guanfu Wu\n\n内置 FSL 6.0 的 flirt / fnirt / std2imgcoord / img2stdcoord（FMRIB, University of Oxford），仅限非商业用途，详见 LICENCE.FSL。",
-                        "MNI coordinates → subject native space\nAuthor: Guanfu Wu\n\nBundles flirt / fnirt / std2imgcoord / img2stdcoord from FSL 6.0 (FMRIB, University of Oxford), for non-commercial use only; see LICENCE.FSL."))
+                        "MNI 标准空间坐标 → 被试个体空间坐标\n作者：Dr.fufuko\n\n内置 FSL 6.0 的 flirt / fnirt / std2imgcoord / img2stdcoord（FMRIB, University of Oxford），仅限非商业用途，详见 LICENCE.FSL。",
+                        "MNI coordinates → subject native space\nAuthor: Dr.fufuko\n\nBundles flirt / fnirt / std2imgcoord / img2stdcoord from FSL 6.0 (FMRIB, University of Oxford), for non-commercial use only; see LICENCE.FSL."))
                     NSApp.orderFrontStandardAboutPanel(options: [.credits: credits])
                 }
             }
