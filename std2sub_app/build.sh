@@ -80,6 +80,19 @@ fi
 env -i "$BUILD/fsl/bin/flirt" -version >/dev/null
 echo "==> FSL 组件已收集：$(du -sh "$BUILD/fsl" | cut -f1)"
 
+# ---------- 1b. 许可证与源码 ----------
+# FSL 许可证允许免费再分发，条件之一是附上全部源代码：
+# 按实际打包的每个 FSL 组件，从牛津官方 GitLab 下载对应版本的源码（有缓存），并附上其他运行库的许可证
+echo "==> 收集 FSL 源码与许可证"
+LIC="$BUILD/Licenses and source"
+mkdir -p "$LIC"
+/usr/bin/python3 "$HERE/tools/bundle_sources.py" "$FSLDIR" "$BUILD/fsl" "$LIC" \
+  "${SRC_CACHE:-$HOME/Library/Caches/std2sub-build/fsl-source}"
+cp "$FSLDIR/LICENCE.FSL" "$LIC/LICENCE.FSL"
+cp "$HERE/../LICENSE" "$LIC/LICENSE (std2sub, MIT).txt"
+cp "$HERE/../THIRD_PARTY_NOTICES.md" "$LIC/THIRD_PARTY_NOTICES.md"
+GUIDE="$HERE/packaging/Read me first 先看我.txt"
+
 # ---------- 2. 编译界面 ----------
 echo "==> 编译 Swift"
 swiftc -parse-as-library -O -target "$ARCH-apple-macos12.0" \
@@ -100,6 +113,7 @@ cp "$BUILD/std2sub" "$APP/Contents/MacOS/std2sub"
 cp -R "$BUILD/fsl" "$APP/Contents/Resources/fsl"
 cp "$TEMPLATES_SRC/MNI152_T1_1mm.nii.gz" "$TEMPLATES_SRC/MNI152_T1_1mm_brain.nii.gz" "$APP/Contents/Resources/templates/"
 cp "$FSLDIR/LICENCE.FSL" "$APP/Contents/Resources/LICENCE.FSL"
+cp -R "$LIC" "$APP/Contents/Resources/Licenses and source"
 mkdir -p "$APP/Contents/Resources/atlases"
 # Harvard-Oxford 属于 FSL 数据，不放进 git 仓库：缺少时从本机 FSL 生成
 if [ ! -f "$HERE/atlases/ho_cort.nii.gz" ] || [ ! -f "$HERE/atlases/ho_sub.nii.gz" ]; then
@@ -150,11 +164,25 @@ STAGE="$BUILD/dmg"
 rm -rf "$STAGE"; mkdir -p "$STAGE"
 cp -R "$APP" "$STAGE/"
 ln -s /Applications "$STAGE/Applications"
+cp "$GUIDE" "$STAGE/"
 cp "$HERE/README.md" "$STAGE/使用说明 README.md"
-cp "$FSLDIR/LICENCE.FSL" "$STAGE/LICENCE.FSL"
+cp -R "$LIC" "$STAGE/"
 DMG="$DIST/std2sub-$VERSION-macOS-$ARCH.dmg"
 rm -f "$DMG"
 hdiutil create -quiet -volname "std2sub $VERSION" -srcfolder "$STAGE" -ov -format UDZO "$DMG" >/dev/null
+
+# ---------- 6. 打 zip（解压后直接双击运行，内容与 DMG 相同）----------
+echo "==> 生成 zip"
+ZSTAGE="$BUILD/zip/std2sub-$VERSION"
+rm -rf "$BUILD/zip"; mkdir -p "$ZSTAGE"
+cp -R "$APP" "$ZSTAGE/"
+cp "$GUIDE" "$ZSTAGE/"
+cp "$HERE/README.md" "$ZSTAGE/使用说明 README.md"
+cp -R "$LIC" "$ZSTAGE/"
+ZIP="$DIST/std2sub-$VERSION-macOS-$ARCH.zip"
+rm -f "$ZIP"
+(cd "$BUILD/zip" && ditto -c -k --norsrc --noextattr --noacl --keepParent "std2sub-$VERSION" "$ZIP")
+
 ditto "$APP" "$DIST/std2sub.app"
 echo "==> 完成"
-du -sh "$DIST/std2sub.app" "$DMG"
+du -sh "$DIST/std2sub.app" "$DMG" "$ZIP"

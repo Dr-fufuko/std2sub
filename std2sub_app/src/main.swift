@@ -53,7 +53,63 @@ enum RunError: LocalizedError {
 
 enum Bundled {
     static var resources: URL { Bundle.main.resourceURL! }
-    static var fslRoot: URL { resources.appendingPathComponent("fsl") }
+    /// 运行时使用的 FSL 目录。下载得到的 App 带有隔离标记（quarantine），用户放行 App 后，
+    /// 包内的 flirt / fnirt 仍会被 macOS 直接终止，所以先去掉它们的隔离标记；
+    /// 若 App 位于只读位置（直接在 DMG 里运行，或被 macOS 随机转移），就复制一份到“应用程序支持”目录再用。
+    static let fslRoot: URL = prepareFSL()
+
+    private static let quarantine = "com.apple.quarantine"
+
+    private static func prepareFSL() -> URL {
+        let fm = FileManager.default
+        let bundled = resources.appendingPathComponent("fsl")
+        if !isQuarantined(bundled) || stripQuarantine(bundled) { return bundled }
+        let version = Bundle.main.infoDictionary?["CFBundleVersion"] as? String ?? "0"
+        guard let support = fm.urls(for: .applicationSupportDirectory, in: .userDomainMask).first?
+            .appendingPathComponent("std2sub", isDirectory: true)
+            .appendingPathComponent("fsl-\(version)", isDirectory: true) else { return bundled }
+        let ready = fm.fileExists(atPath: support.appendingPathComponent("bin/flirt").path)
+            && !isQuarantined(support) && sameFiles(bundled, support)
+        if !ready {
+            try? fm.removeItem(at: support)
+            do {
+                try fm.createDirectory(at: support.deletingLastPathComponent(), withIntermediateDirectories: true)
+                try fm.copyItem(at: bundled, to: support)
+            } catch { return bundled }
+            guard stripQuarantine(support) else { return bundled }
+        }
+        return support
+    }
+
+    private static func files(_ dir: URL) -> [String] {
+        (FileManager.default.subpaths(atPath: dir.path) ?? []).sorted()
+    }
+
+    private static func isQuarantined(_ dir: URL) -> Bool {
+        files(dir).contains { getxattr(dir.appendingPathComponent($0).path, quarantine, nil, 0, 0, XATTR_NOFOLLOW) >= 0 }
+    }
+
+    /// 去掉目录下所有文件的隔离标记；只读位置上会失败，返回 false
+    private static func stripQuarantine(_ dir: URL) -> Bool {
+        for f in [""] + files(dir) {
+            let path = f.isEmpty ? dir.path : dir.appendingPathComponent(f).path
+            if removexattr(path, quarantine, XATTR_NOFOLLOW) != 0 && errno != ENOATTR { return false }
+        }
+        return !isQuarantined(dir)
+    }
+
+    /// 复制件与包内文件的名称和大小一致（App 更新后会重新复制）
+    private static func sameFiles(_ a: URL, _ b: URL) -> Bool {
+        let fa = files(a), fb = files(b)
+        guard fa == fb else { return false }
+        let fm = FileManager.default
+        return fa.allSatisfy {
+            let sa = (try? fm.attributesOfItem(atPath: a.appendingPathComponent($0).path)[.size]) as? NSNumber
+            let sb = (try? fm.attributesOfItem(atPath: b.appendingPathComponent($0).path)[.size]) as? NSNumber
+            return sa == sb
+        }
+    }
+
     static func tool(_ name: String) -> URL { fslRoot.appendingPathComponent("bin").appendingPathComponent(name) }
     static func template(_ name: String) -> URL { resources.appendingPathComponent("templates").appendingPathComponent(name) }
 }
@@ -1030,13 +1086,13 @@ struct RegionBlock: View {
                     .help(tr("复制质心 RAS 坐标", "Copy the centroid RAS coordinates"))
                 }
                 HStack(alignment: .firstTextBaseline, spacing: 6) {
-                    Text(tr("体积", "Volume")).font(.system(size: 10, weight: .medium)).foregroundColor(.secondary).frame(width: 34, alignment: .leading)
+                    Text(tr("体积", "Volume")).font(.system(size: 10, weight: .medium)).foregroundColor(.secondary).lineLimit(1).fixedSize().frame(minWidth: L10n.shared.lang == .zh ? 24 : 46, alignment: .leading)
                     Text(fmtVolume(mask.volume))
                         .font(.system(size: primary ? 15 : 12, weight: primary ? .semibold : .regular, design: .monospaced))
                     Text(tr("（\(mask.count) 体素）", "(\(mask.count) voxels)")).font(.caption).foregroundColor(.secondary)
                 }
                 HStack(alignment: .firstTextBaseline, spacing: 6) {
-                    Text(tr("质心", "Centroid")).font(.system(size: 10, weight: .medium)).foregroundColor(.secondary).frame(width: 34, alignment: .leading)
+                    Text(tr("质心", "Centroid")).font(.system(size: 10, weight: .medium)).foregroundColor(.secondary).lineLimit(1).fixedSize().frame(minWidth: L10n.shared.lang == .zh ? 24 : 46, alignment: .leading)
                     Text([c.x, c.y, c.z].map { String(format: "%.2f", $0) }.joined(separator: ",  "))
                         .font(.system(size: primary ? 12 : 11, design: .monospaced))
                     Text(tr("体素 ", "vox ") + [v.x, v.y, v.z].map { String(format: "%.0f", $0) }.joined(separator: ", "))
@@ -1946,9 +2002,12 @@ struct T1InfoView: View {
 
 final class AppDelegate: NSObject, NSApplicationDelegate {
     func applicationShouldTerminateAfterLastWindowClosed(_ sender: NSApplication) -> Bool { true }
-    #if FORCE_DARK   // 仅用于测试深色模式，正式版不编译
-    func applicationDidFinishLaunching(_ notification: Notification) { NSApp.appearance = NSAppearance(named: .darkAqua) }
-    #endif
+    func applicationDidFinishLaunching(_ notification: Notification) {
+        #if FORCE_DARK   // 仅用于测试深色模式，正式版不编译
+        NSApp.appearance = NSAppearance(named: .darkAqua)
+        #endif
+        DispatchQueue.global(qos: .utility).async { _ = Bundled.fslRoot }   // 提前准备好 FSL（见 Bundled.fslRoot）
+    }
     func applicationWillTerminate(_ notification: Notification) { ViewModel.shared?.cancel() }
 
     /// 把 .nii/.nii.gz 拖到程序图标上（或“打开方式”）时，直接填入 T1

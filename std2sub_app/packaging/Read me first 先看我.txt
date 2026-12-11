@@ -1,0 +1,63 @@
+std2sub — 安装与首次打开 / Install and first launch
+=====================================================
+
+【中文】
+
+std2sub 已经包含运行所需的全部内容（FSL 配准工具、MNI 模板、脑区 atlas），
+不需要另外安装 FSL、Python 或其他任何软件。需要 Apple 芯片（M1 及以后）的 Mac。
+
+1. 使用方式（二选一）
+   - 安装：把 std2sub 拖进“应用程序”（Applications）文件夹，以后从启动台或“应用程序”里打开。
+   - 免安装：直接双击 std2sub 运行。
+
+2. 第一次打开时被 macOS 拦住怎么办
+   本软件是免费的学术工具，没有付费购买苹果开发者签名，所以第一次打开时 macOS 会提示
+   “无法验证开发者”或“未打开 std2sub”。只需要放行一次：
+   a. 双击 std2sub，在弹出的提示里点“完成”（不要点“移到废纸篓”）。
+   b. 打开“系统设置” → “隐私与安全性”，往下翻到“安全性”，
+      看到“已阻止 std2sub……”，点旁边的“仍要打开”，再按提示输入开机密码。
+   c. 之后就可以像普通软件一样直接双击打开。
+   （较早的 macOS 也可以：按住 Control 点 std2sub → “打开” → “打开”。）
+
+   也可以在“终端”里运行下面这一行，一次性解除（路径按实际位置修改）：
+       xattr -dr com.apple.quarantine /Applications/std2sub.app
+
+3. 许可
+   - std2sub 本身：MIT 许可证，作者 Dr.fufuko。
+   - 内置的 FSL 部分（flirt、fnirt、std2imgcoord、img2stdcoord、MNI152 模板、
+     Harvard-Oxford atlas）版权属于牛津大学，按 FSL 许可证免费随附，
+     仅限非商业用途；你使用或再分发本软件，即表示同意遵守 LICENCE.FSL 的条款。
+     这些 FSL 部分的完整源代码在“Licenses and source”文件夹里（软件包内也有一份）。
+   - 再分发时请保持本安装包完整（包括本说明和“Licenses and source”文件夹），且不得收费。
+
+
+【English】
+
+std2sub contains everything it needs (FSL registration tools, MNI templates, atlases).
+Nothing else needs to be installed: no FSL, no Python. Requires a Mac with Apple silicon (M1 or later).
+
+1. Two ways to use it
+   - Install: drag std2sub into the Applications folder and open it from there.
+   - No install: just double-click std2sub.
+
+2. If macOS blocks it the first time
+   std2sub is a free academic tool without a paid Apple developer signature, so the first
+   launch shows "Apple could not verify..." or "std2sub Not Opened". Allow it once:
+   a. Double-click std2sub and click "Done" (not "Move to Bin").
+   b. Open System Settings → Privacy & Security, scroll to "Security",
+      and next to "std2sub was blocked..." click "Open Anyway", then enter your password.
+   c. From then on it opens normally.
+   (On older macOS: Control-click std2sub → Open → Open.)
+
+   Or run this once in Terminal (adjust the path):
+       xattr -dr com.apple.quarantine /Applications/std2sub.app
+
+3. Licences
+   - std2sub itself: MIT licence, by Dr.fufuko.
+   - The bundled FSL parts (flirt, fnirt, std2imgcoord, img2stdcoord, MNI152 templates,
+     Harvard-Oxford atlases) are © University of Oxford and are passed on free of charge
+     under the FSL licence, for non-commercial use only. By using or redistributing this
+     software you agree to the terms in LICENCE.FSL. The complete source code of these FSL
+     parts is in the "Licenses and source" folder (a copy is also inside the app).
+   - If you pass it on, keep the package complete (including this file and the
+     "Licenses and source" folder) and do not charge for it.

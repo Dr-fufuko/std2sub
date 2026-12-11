@@ -15,10 +15,13 @@
 
 ## 安装
 
-1. 打开 `std2sub-x.y.z-macOS-arm64.dmg`，把 **std2sub** 拖进 **Applications（应用程序）**。
-2. **第一次打开**：本程序没有 Apple 开发者签名，macOS 会提示“无法验证开发者”或“已损坏”。处理方法（任选一种）：
-   - 在“应用程序”里 **右键点 std2sub → 打开 → 打开**；或
-   - 先双击一次，然后去 **系统设置 → 隐私与安全性**，在底部点 **“仍要打开”**；或
+安装包从 <https://github.com/Dr-fufuko/std2sub/releases/latest> 下载，`.dmg` 和 `.zip` 内容相同，二选一。
+
+1. **安装**：打开 `std2sub-x.y.z-macOS-arm64.dmg`，把 **std2sub** 拖进 **Applications（应用程序）**。
+   **免安装**：也可以直接双击 DMG 里的 std2sub，或解压 zip 后双击运行。
+2. **第一次打开**：本程序没有 Apple 开发者签名，macOS 会提示“无法验证开发者”或“未打开”。处理方法（任选一种）：
+   - 先双击一次，在提示里点“完成”，然后去 **系统设置 → 隐私与安全性**，在“安全性”一栏点 **“仍要打开”**；或
+   - 较早的 macOS：**按住 Control 点 std2sub → 打开 → 打开**；或
    - 在“终端”里运行：
      ```bash
      xattr -dr com.apple.quarantine /Applications/std2sub.app
@@ -128,7 +131,11 @@
 
 - std2sub 程序本身：作者 Dr.fufuko，源代码以 MIT 许可证发布（见仓库根目录 `LICENSE`）。MIT 许可不适用于下面的第三方组件。
 - 内置的 FSL 组件与 MNI152 模板来自 FSL 6.0（FMRIB, University of Oxford），
-  **仅限非商业用途**，使用和再分发须遵守随附的 `LICENCE.FSL`。FSL 源代码见 <https://git.fmrib.ox.ac.uk/fsl>。
+  **仅限非商业用途**，使用和再分发须遵守随附的 `LICENCE.FSL`。按该许可证的要求，安装包的
+  `Licenses and source/fsl-source` 文件夹附有所打包的每个 FSL 组件的完整源码（清单见 `SOURCES.md`，
+  App 内 `Contents/Resources/Licenses and source` 也有一份）。再转发时请保持安装包完整，且不得收费。
+- FSL 依赖的运行库（OpenBLAS、libgfortran、libc++、OpenMP、zlib）遵循各自的开源许可证，
+  许可证文本在 `Licenses and source/third-party`。
 - 内置 atlas（用于显示脑区名称和脑区整块转换，不影响坐标点的计算）：
   - **AAL**（116 区）：Tzourio-Mazoyer N, et al. *NeuroImage* 2002;15:273-89。文件取自 MRIcron。
   - **Harvard-Oxford** 皮层 / 皮层下（maxprob, 阈值 25%, 1 mm）：随 FSL 发布，遵循 `LICENCE.FSL`。
@@ -143,7 +150,7 @@
 需要 Xcode 命令行工具和本机安装的 FSL（仅构建时需要）：
 
 ```bash
-./build.sh            # 产物在 dist/std2sub.app 和 dist/std2sub-<版本>-macOS-arm64.dmg
+./build.sh            # 产物在 dist/：std2sub.app、std2sub-<版本>-macOS-arm64.dmg 和 .zip
 VERSION=1.5.0 ./build.sh
 ```
 
@@ -156,4 +163,7 @@ VERSION=1.5.0 ./build.sh
 - `atlases/`：整理好的 atlas（由 `tools/prepare_atlases.py` 生成）。Harvard-Oxford 属于 FSL 数据，
   不放在 git 仓库里，`build.sh` 会在缺少时自动从本机 `$FSLDIR` 生成
 - `src/make_icon.swift`：生成图标
-- `build.sh`：收集 FSL 可执行文件和所有依赖的动态库、修正库路径、编译、签名、打 DMG
+- `tools/bundle_sources.py`：按实际打包的 FSL 组件，从牛津官方 GitLab 下载对应版本的源码（缓存在
+  `~/Library/Caches/std2sub-build`），并收集其他运行库的许可证，生成 `SOURCES.md`
+- `packaging/`：随 DMG / zip 附带的首次打开说明
+- `build.sh`：收集 FSL 可执行文件和所有依赖的动态库、修正库路径、附上源码与许可证、编译、签名、打 DMG 和 zip
