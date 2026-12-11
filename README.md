@@ -33,7 +33,7 @@ Results match running FSL by hand: the point coordinates are bit-identical to th
 ## Build
 
 ```bash
-git clone https://github.com/Guanfu-Wu/std2sub.git
+git clone https://github.com/Dr-fufuko/std2sub.git
 cd std2sub/std2sub_app
 ./build.sh                  # → dist/std2sub.app and dist/std2sub-<version>-macOS-arm64.dmg
 ```
@@ -125,7 +125,7 @@ docs/                 screenshots and icon
 需要 Apple 芯片的 Mac（macOS 12+）、Xcode 命令行工具，以及本机安装的 FSL 6.0（仅构建时需要）：
 
 ```bash
-git clone https://github.com/Guanfu-Wu/std2sub.git
+git clone https://github.com/Dr-fufuko/std2sub.git
 cd std2sub/std2sub_app
 ./build.sh
 ```
