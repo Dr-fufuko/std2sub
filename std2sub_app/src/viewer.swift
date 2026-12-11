@@ -346,7 +346,6 @@ struct SlicePanel: View {
     let plane: Plane
     let markers: [Marker]
     var onUserMove: ((SIMD3<Double>) -> Void)? = nil   // 用户点击 / 拖动结束时
-    var zoomPartners: [SpaceModel] = []                  // 同时显示布局下一起缩放的另一个空间
 
     private func fitRect(_ size: CGSize, _ img: CGImage) -> CGRect {
         let iw = CGFloat(img.width), ih = CGFloat(img.height)
@@ -402,7 +401,6 @@ struct SlicePanel: View {
                 let uv = CGPoint(x: min(max((p.x - rect.minX) / rect.width, 0), 1),
                                  y: min(max((p.y - rect.minY) / rect.height, 0), 1))
                 space.zoom(by: Double(factor), anchor: uv, plane: plane)
-                for o in zoomPartners where o !== space { o.zoom = space.zoom }
             })
             .contentShape(Rectangle())
             .gesture(DragGesture(minimumDistance: 0).onChanged { value in

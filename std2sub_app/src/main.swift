@@ -1665,8 +1665,6 @@ struct ContentView: View {
                     .labelsHidden()
                     .fixedSize()
                     ZoomControl(space: vm.viewerTab == .mni ? vm.mniSpace : vm.t1Space)
-                } else {
-                    ZoomControl(space: vm.mniSpace, others: [vm.t1Space])
                 }
                 Spacer()
                 Text(tr("显示：", "Show:")).foregroundColor(.secondary).fixedSize()
@@ -1716,11 +1714,12 @@ struct ComparisonView: View {
                 Text(tr("MNI 标准脑", "MNI template")).font(.headline)
                 legendDot(.red, tr("输入的点", "input point"))
                 Spacer()
+                ZoomControl(space: mni)
                 Text("MNI " + fmt3(mni.cursor)).font(.system(size: 11, design: .monospaced)).foregroundColor(.secondary)
             }
             HStack(spacing: 4) {
                 ForEach(Plane.allCases, id: \.self) { p in
-                    SlicePanel(space: mni, plane: p, markers: vm.mniMarkers, onUserMove: vm.userMovedMNI, zoomPartners: [t1])
+                    SlicePanel(space: mni, plane: p, markers: vm.mniMarkers, onUserMove: vm.userMovedMNI)
                 }
             }
             HStack(spacing: 8) {
@@ -1728,6 +1727,7 @@ struct ComparisonView: View {
                 legendDot(Theme.nonlinear, "FNIRT")
                 legendDot(Theme.linear, "FLIRT")
                 Spacer()
+                ZoomControl(space: t1).disabled(vm.t1Path.isEmpty)
                 Toggle(tr("联动光标", "Link cursors"), isOn: $vm.linkCursors)
                     .toggleStyle(.checkbox)
                     .disabled(!vm.canLink)
@@ -1740,7 +1740,7 @@ struct ComparisonView: View {
             } else {
                 HStack(spacing: 4) {
                     ForEach(Plane.allCases, id: \.self) { p in
-                        SlicePanel(space: t1, plane: p, markers: vm.t1Markers, onUserMove: vm.userMovedT1, zoomPartners: [mni])
+                        SlicePanel(space: t1, plane: p, markers: vm.t1Markers, onUserMove: vm.userMovedT1)
                     }
                 }
             }
@@ -1772,16 +1772,15 @@ struct ComparisonView: View {
 
 struct ZoomControl: View {
     @ObservedObject var space: SpaceModel
-    var others: [SpaceModel] = []
 
     var body: some View {
         HStack(spacing: 4) {
-            Button { space.zoomOut(); sync() } label: { Image(systemName: "minus.magnifyingglass") }
+            Button { space.zoomOut() } label: { Image(systemName: "minus.magnifyingglass") }
                 .disabled(space.zoom <= 1.001).help(tr("缩小", "Zoom out"))
             Text(zoomText)
                 .monospacedDigit().frame(width: 36)
                 .help(tr("在图像上滚动滚轮或双指捏合，也可以缩放", "You can also scroll or pinch over an image to zoom"))
-            Button { space.zoomIn(); sync() } label: { Image(systemName: "plus.magnifyingglass") }
+            Button { space.zoomIn() } label: { Image(systemName: "plus.magnifyingglass") }
                 .disabled(space.zoom >= SpaceModel.maxZoom - 0.001)
                 .help(tr("以光标为中心放大（也可在图像上滚动滚轮）", "Zoom in around the cursor (or scroll over an image)"))
         }
@@ -1792,8 +1791,6 @@ struct ZoomControl: View {
         if z < 1.001 { return "1×" }
         return String(format: abs(z - z.rounded()) < 0.05 ? "%.0f×" : "%.1f×", z)
     }
-
-    private func sync() { for o in others { o.zoom = space.zoom } }
 }
 
 struct MNIInfoView: View {
