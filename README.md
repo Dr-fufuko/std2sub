@@ -51,7 +51,7 @@ No prebuilt DMG is published here because it would bundle FSL binaries; see [Lic
 ## Usage
 
 1. **Subject T1**: drop a `.nii` / `.nii.gz` file onto the window. All outputs go next to it.
-2. **Template**: `MNI152_T1_1mm` for a T1 with skull, `MNI152_T1_1mm_brain` for a skull-stripped T1, or a custom template.
+2. **Template**: `MNI152_T1_1mm_brain` (default) for a skull-stripped T1, `MNI152_T1_1mm` for a T1 with skull, or a custom template.
 3. **Registration**: *Automatic* reuses a saved or detected registration, or computes FLIRT + FNIRT (usually 10–25 min, once per subject). *Use existing files* takes your own `flirt -omat` matrix and `fnirt --cout` warp.
 4. **Coordinates / regions**: one point per line (`AntHipp -24 -12 -30`), and/or **Add atlas region…**.
 5. **Convert**. The non-linear (FNIRT) result is highlighted and is usually the one to use; the linear (FLIRT) result is shown for reference.

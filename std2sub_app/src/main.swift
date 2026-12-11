@@ -416,7 +416,7 @@ final class ViewModel: ObservableObject {
             refreshDetection()
         }
     }
-    @Published var template: TemplateChoice = .withSkull { didSet { reloadTemplate(); refreshDetection() } }
+    @Published var template: TemplateChoice = .brain { didSet { reloadTemplate(); refreshDetection() } }
     @Published var customTemplatePath = "" { didSet { reloadTemplate(); refreshDetection() } }
     @Published var coordText = "" {
         didSet {
@@ -1233,8 +1233,8 @@ struct ContentView: View {
     private var templateBox: some View {
         StepCard(number: 2, title: tr("MNI 参考模板", "MNI reference template"), done: vm.templateURL != nil) {
             Picker("", selection: $vm.template) {
-                Text(tr("MNI152_T1_1mm（T1 含颅骨时用）", "MNI152_T1_1mm (for T1 with skull)")).tag(TemplateChoice.withSkull)
                 Text(tr("MNI152_T1_1mm_brain（T1 已去颅骨时用）", "MNI152_T1_1mm_brain (for skull-stripped T1)")).tag(TemplateChoice.brain)
+                Text(tr("MNI152_T1_1mm（T1 含颅骨时用）", "MNI152_T1_1mm (for T1 with skull)")).tag(TemplateChoice.withSkull)
                 Text(tr("自定义模板…", "Custom template…")).tag(TemplateChoice.custom)
             }
             .pickerStyle(.radioGroup)
